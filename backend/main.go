@@ -34,6 +34,7 @@ func main() {
 	}
 
 	authHandler := handlers.NewAuthHandler(db, cfg.JWTSecret)
+	pollHandler := handlers.NewPollHandler(db)
 
 	r := gin.Default()
 	r.GET("/health", func(c *gin.Context) {
@@ -41,14 +42,21 @@ func main() {
 	})
 
 	api := r.Group("/api")
+
+	// Public routes
 	api.POST("/auth/signup", authHandler.Signup)
 	api.POST("/auth/login", authHandler.Login)
+	api.GET("/polls/:id", pollHandler.Get)
 
+	// Protected routes (valid JWT required)
 	protected := api.Group("/")
 	protected.Use(middleware.RequireAuth([]byte(cfg.JWTSecret)))
 	protected.GET("/me", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"userId": c.GetString("userID")})
 	})
+	protected.POST("/polls", pollHandler.Create)
+	protected.GET("/polls", pollHandler.ListMine)
+	protected.POST("/polls/:id/close", pollHandler.Close)
 
 	r.Run(":" + cfg.Port)
 }
