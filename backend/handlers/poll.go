@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -12,14 +13,16 @@ import (
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 
 	"live-polling-backend/models"
+	"live-polling-backend/services"
 )
 
 type PollHandler struct {
-	polls *mongo.Collection
+	polls   *mongo.Collection
+	results *services.ResultsService
 }
 
-func NewPollHandler(db *mongo.Database) *PollHandler {
-	return &PollHandler{polls: db.Collection("polls")}
+func NewPollHandler(db *mongo.Database, results *services.ResultsService) *PollHandler {
+	return &PollHandler{polls: db.Collection("polls"), results: results}
 }
 
 type createPollRequest struct {
@@ -165,6 +168,12 @@ func (h *PollHandler) Close(c *gin.Context) {
 	if res.MatchedCount == 0 {
 		c.JSON(http.StatusNotFound, gin.H{"error": "poll not found"})
 		return
+	}
+
+	// Tell everyone watching. The poll is already closed in MongoDB, so a
+	// failed notification is logged rather than treated as an error.
+	if err := h.results.PublishClosed(ctx, id); err != nil {
+		log.Printf("could not publish close for poll %s: %v", id.Hex(), err)
 	}
 	c.JSON(http.StatusOK, gin.H{"closed": true})
 }

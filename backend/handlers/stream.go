@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+
+	"live-polling-backend/services"
 )
 
 // Stream keeps a connection open and pushes live results to the browser.
@@ -38,8 +40,8 @@ func (h *VoteHandler) Stream(c *gin.Context) {
 	c.Header("X-Accel-Buffering", "no") // stops proxies from holding back the stream
 	c.Status(http.StatusOK)
 
-	send := func(data []byte) bool {
-		if _, err := fmt.Fprintf(c.Writer, "event: results\ndata: %s\n\n", data); err != nil {
+	send := func(event string, data []byte) bool {
+		if _, err := fmt.Fprintf(c.Writer, "event: %s\ndata: %s\n\n", event, data); err != nil {
 			return false
 		}
 		c.Writer.Flush()
@@ -47,10 +49,11 @@ func (h *VoteHandler) Stream(c *gin.Context) {
 	}
 
 	payload, _ := json.Marshal(initial)
-	if !send(payload) {
+	if !send("results", payload) {
 		return
 	}
 
+	closedChannel := services.ClosedChannel(poll.ID)
 	updates := sub.Channel()
 	heartbeat := time.NewTicker(20 * time.Second)
 	defer heartbeat.Stop()
@@ -60,7 +63,14 @@ func (h *VoteHandler) Stream(c *gin.Context) {
 		case <-reqCtx.Done():
 			return
 		case msg, open := <-updates:
-			if !open || !send([]byte(msg.Payload)) {
+			if !open {
+				return
+			}
+			event := "results"
+			if msg.Channel == closedChannel {
+				event = "closed"
+			}
+			if !send(event, []byte(msg.Payload)) {
 				return
 			}
 		case <-heartbeat.C:

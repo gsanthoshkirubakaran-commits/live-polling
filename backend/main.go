@@ -37,7 +37,7 @@ func main() {
 	resultsService := services.NewResultsService(rdb, db)
 
 	authHandler := handlers.NewAuthHandler(db, cfg.JWTSecret)
-	pollHandler := handlers.NewPollHandler(db)
+	pollHandler := handlers.NewPollHandler(db, resultsService)
 	voteHandler := handlers.NewVoteHandler(db, resultsService)
 
 	r := gin.Default()

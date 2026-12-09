@@ -20,14 +20,30 @@ export default function PollPage() {
       .catch((err) => (err.status === 404 ? setNotFound(true) : setError(err.message)));
   }, [id]);
 
-  // Open the live stream. The server pushes new totals whenever anyone votes.
+    // Open the live stream. The server pushes new totals whenever anyone votes.
   useEffect(() => {
     const stream = new EventSource(`${API_URL}/api/polls/${id}/stream`);
     stream.onopen = () => setLive(true);
     stream.onerror = () => setLive(false); // the browser reconnects automatically
     stream.addEventListener("results", (e) => setCounts(JSON.parse(e.data).counts));
+    // The owner closed the poll while we were watching.
+    stream.addEventListener("closed", () =>
+      setPoll((p) => (p ? { ...p, isOpen: false } : p))
+    );
     return () => stream.close(); // runs when leaving the page
   }, [id]);
+
+  // Polls with a closing time close themselves: flip the page at that moment.
+  useEffect(() => {
+    if (!poll?.isOpen || !poll.closesAt) return;
+    const delay = new Date(poll.closesAt) - Date.now();
+    if (delay <= 0 || delay > 2147483647) return; // past, or beyond the timer limit
+    const timer = setTimeout(
+      () => setPoll((p) => (p ? { ...p, isOpen: false } : p)),
+      delay
+    );
+    return () => clearTimeout(timer);
+  }, [poll?.isOpen, poll?.closesAt]);
 
   function remember(value) {
     localStorage.setItem(`voted:${id}`, value);

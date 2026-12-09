@@ -32,6 +32,14 @@ func countsKey(id bson.ObjectID) string { return "poll:" + id.Hex() + ":counts" 
 // Channel is the Redis pub/sub channel that carries live updates for a poll.
 func Channel(id bson.ObjectID) string { return "poll:" + id.Hex() + ":updates" }
 
+// ClosedChannel carries the one-time "this poll was closed" message.
+func ClosedChannel(id bson.ObjectID) string { return "poll:" + id.Hex() + ":closed" }
+
+// PublishClosed tells every viewer of a poll that voting has ended.
+func (s *ResultsService) PublishClosed(ctx context.Context, id bson.ObjectID) error {
+	return s.rdb.Publish(ctx, ClosedChannel(id), `{"closed":true}`).Err()
+}
+
 // Increments a counter only if the counts hash already exists.
 // Running it as a Lua script makes the check and increment one atomic step.
 var incrIfExists = redis.NewScript(`
@@ -101,13 +109,15 @@ func (s *ResultsService) rebuild(ctx context.Context, poll models.Poll) error {
 	return s.rdb.HSet(ctx, countsKey(poll.ID), fields).Err()
 }
 
-// Subscribe listens to a poll's live updates channel.
+// Subscribe listens to a poll's live updates and its closed notification.
 func (s *ResultsService) Subscribe(ctx context.Context, id bson.ObjectID) (*redis.PubSub, error) {
-	ps := s.rdb.Subscribe(ctx, Channel(id))
-	// Receive waits until Redis confirms the subscription is active.
-	if _, err := ps.Receive(ctx); err != nil {
-		ps.Close()
-		return nil, err
+	ps := s.rdb.Subscribe(ctx, Channel(id), ClosedChannel(id))
+	// Redis sends one confirmation per channel; wait for both.
+	for i := 0; i < 2; i++ {
+		if _, err := ps.Receive(ctx); err != nil {
+			ps.Close()
+			return nil, err
+		}
 	}
 	return ps, nil
 }
