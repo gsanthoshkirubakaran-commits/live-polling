@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 
 	"live-polling-backend/config"
@@ -40,6 +41,12 @@ func main() {
 	voteHandler := handlers.NewVoteHandler(db, resultsService)
 
 	r := gin.Default()
+	r.Use(cors.New(cors.Config{
+		AllowOrigins: []string{cfg.CORSOrigin},
+		AllowMethods: []string{"GET", "POST", "OPTIONS"},
+		AllowHeaders: []string{"Authorization", "Content-Type", "X-Voter-ID"},
+	}))
+
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
 	})
@@ -51,8 +58,8 @@ func main() {
 	api.POST("/auth/login", authHandler.Login)
 	api.GET("/polls/:id", pollHandler.Get)
 	api.GET("/polls/:id/results", voteHandler.Results)
-	api.POST("/polls/:id/vote", voteHandler.Vote)
 	api.GET("/polls/:id/stream", voteHandler.Stream)
+	api.POST("/polls/:id/vote", voteHandler.Vote)
 
 	// Protected routes (valid JWT required)
 	protected := api.Group("/")
