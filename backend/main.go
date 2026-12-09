@@ -10,6 +10,7 @@ import (
 	"live-polling-backend/database"
 	"live-polling-backend/handlers"
 	"live-polling-backend/middleware"
+	"live-polling-backend/services"
 )
 
 func main() {
@@ -26,15 +27,17 @@ func main() {
 		log.Fatalf("redis connection failed: %v", err)
 	}
 	log.Println("connected to Redis")
-	_ = rdb // used when we build voting
 
 	db := mongoClient.Database("livepolls")
 	if err := database.EnsureIndexes(db); err != nil {
 		log.Fatalf("index creation failed: %v", err)
 	}
 
+	resultsService := services.NewResultsService(rdb, db)
+
 	authHandler := handlers.NewAuthHandler(db, cfg.JWTSecret)
 	pollHandler := handlers.NewPollHandler(db)
+	voteHandler := handlers.NewVoteHandler(db, resultsService)
 
 	r := gin.Default()
 	r.GET("/health", func(c *gin.Context) {
@@ -47,6 +50,8 @@ func main() {
 	api.POST("/auth/signup", authHandler.Signup)
 	api.POST("/auth/login", authHandler.Login)
 	api.GET("/polls/:id", pollHandler.Get)
+	api.GET("/polls/:id/results", voteHandler.Results)
+	api.POST("/polls/:id/vote", voteHandler.Vote)
 
 	// Protected routes (valid JWT required)
 	protected := api.Group("/")
