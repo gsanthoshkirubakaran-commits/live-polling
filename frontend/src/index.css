@@ -41,3 +41,57 @@ button:disabled { opacity: 0.6; cursor: wait; }
 
 .error { color: #c0392b; margin: 0; }
 .muted { color: #6b7088; }
+
+.card.wide { max-width: 560px; }
+
+.page { max-width: 720px; margin: 6vh auto; padding: 0 16px; }
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.topbar h1 { margin: 0; }
+
+.actions { display: flex; gap: 8px; align-items: center; }
+
+.btn {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #4f46e5;
+  color: #fff;
+  text-decoration: none;
+}
+
+button.ghost {
+  background: transparent;
+  color: #4f46e5;
+  border: 1px solid #d5d8e6;
+}
+
+.option-row { display: flex; gap: 8px; }
+.option-row input { flex: 1; }
+
+label { display: flex; flex-direction: column; gap: 6px; }
+
+.poll-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 18px 20px;
+  margin-bottom: 12px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 2px 12px rgba(20, 20, 60, 0.06);
+}
+.poll-item h3 { margin: 0 0 6px; }
+.poll-item p { margin: 0; }
+
+.badge { padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; }
+.badge.open { background: #dcfce7; color: #166534; }
+.badge.closed { background: #fee2e2; color: #991b1b; }
