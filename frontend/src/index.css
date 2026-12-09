@@ -95,3 +95,37 @@ label { display: flex; flex-direction: column; gap: 6px; }
 .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; }
 .badge.open { background: #dcfce7; color: #166534; }
 .badge.closed { background: #fee2e2; color: #991b1b; }
+
+.poll-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.live { color: #16a34a; font-weight: 600; }
+.offline { color: #d97706; font-weight: 600; }
+
+.result {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 14px 16px;
+  overflow: hidden;
+  text-align: left;
+  background: #eef0fb;
+  color: #1a1c2c;
+  border: 1px solid #d5d8e6;
+}
+.result .bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #c7c9f7;
+  transition: width 0.5s ease;
+}
+.result .label,
+.result .count { position: relative; }
+.result:disabled { opacity: 1; cursor: default; }
+.result.mine { border-color: #4f46e5; font-weight: 600; }

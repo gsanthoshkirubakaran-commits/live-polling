@@ -3,6 +3,7 @@ import { useAuth } from "./AuthContext";
 import AuthPage from "./pages/AuthPage";
 import Dashboard from "./pages/Dashboard";
 import CreatePoll from "./pages/CreatePoll";
+import PollPage from "./pages/PollPage";
 
 function RequireAuth({ children }) {
   const { user } = useAuth();
@@ -14,6 +15,7 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<AuthPage mode="login" />} />
       <Route path="/signup" element={<AuthPage mode="signup" />} />
+      <Route path="/poll/:id" element={<PollPage />} />
       <Route
         path="/"
         element={
