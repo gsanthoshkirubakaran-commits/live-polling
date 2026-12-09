@@ -52,6 +52,7 @@ func main() {
 	api.GET("/polls/:id", pollHandler.Get)
 	api.GET("/polls/:id/results", voteHandler.Results)
 	api.POST("/polls/:id/vote", voteHandler.Vote)
+	api.GET("/polls/:id/stream", voteHandler.Stream)
 
 	// Protected routes (valid JWT required)
 	protected := api.Group("/")

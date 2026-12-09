@@ -100,3 +100,14 @@ func (s *ResultsService) rebuild(ctx context.Context, poll models.Poll) error {
 	}
 	return s.rdb.HSet(ctx, countsKey(poll.ID), fields).Err()
 }
+
+// Subscribe listens to a poll's live updates channel.
+func (s *ResultsService) Subscribe(ctx context.Context, id bson.ObjectID) (*redis.PubSub, error) {
+	ps := s.rdb.Subscribe(ctx, Channel(id))
+	// Receive waits until Redis confirms the subscription is active.
+	if _, err := ps.Receive(ctx); err != nil {
+		ps.Close()
+		return nil, err
+	}
+	return ps, nil
+}
