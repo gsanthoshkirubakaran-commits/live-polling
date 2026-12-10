@@ -33,5 +33,6 @@ export default function App() {
         }
       />
     </Routes>
+    <p>Copyright 2026 Santhosh</p>
   );
 }
