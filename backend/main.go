@@ -44,12 +44,7 @@ func main() {
 	voteHandler := handlers.NewVoteHandler(db, resultsService)
 
 	r := gin.Default()
-	r.Use(cors.New(cors.Config{
-		AllowOrigins: []string{cfg.CORSOrigin},
-		AllowMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
-		AllowHeaders: []string{"Origin", "Content-Type", "Authorization"},
-		AllowCredentials: true,
-	}))
+	
 	r.Use(cors.New(cors.Config{
 		AllowOrigins: []string{cfg.CORSOrigin},
 		AllowMethods: []string{"GET", "POST", "OPTIONS"},
