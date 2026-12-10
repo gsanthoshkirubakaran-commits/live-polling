@@ -24,7 +24,6 @@ export default function App() {
           </RequireAuth>
         }
       />
-      
       <Route
         path="/create"
         element={
@@ -34,6 +33,5 @@ export default function App() {
         }
       />
     </Routes>
-    
   );
 }
