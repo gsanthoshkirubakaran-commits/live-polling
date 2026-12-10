@@ -13,8 +13,8 @@ type Config struct {
 func Load() Config {
 	return Config{
 		Port:       get("PORT", "8080"),
-		MongoURI:   get("MONGO_URI", "mongodb://localhost:27017"),
-		RedisURL:   get("REDIS_URL", "redis://localhost:6379"),
+		MongoURI:   get("MONGO_URI", "mongodb+srv://pollapp2:PollApp6508Secure@cluster0.yth7bcs.mongodb.net/"),
+		RedisURL:   get("REDIS_URL", "rediss://default:gQAAAAAAA9epAAIgcDJmYWEzNGVkZjcxMGE0MGU0YjI1YjRiYTYxZDI2NTMyMA@aware-stag-251817.upstash.io:6379"),
 		JWTSecret:  get("JWT_SECRET", "dev-secret-change-me"),
 		CORSOrigin: get("CORS_ORIGIN", "http://localhost:5173"),
 	}
