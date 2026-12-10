@@ -16,6 +16,9 @@ import (
 
 func main() {
 	cfg := config.Load()
+	if gin.Mode() == gin.ReleaseMode && cfg.JWTSecret == "dev-secret-change-me" {
+		log.Fatal("JWT_SECRET must be set in production")
+	}
 
 	mongoClient, err := database.ConnectMongo(cfg.MongoURI)
 	if err != nil {
